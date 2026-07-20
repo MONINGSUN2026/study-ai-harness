@@ -1,22 +1,16 @@
+---
+name: skill-tst-run-integration-test
+description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acceptance criteria 기반 통합 테스트를 직/병렬로 오케스트레이션하고 pass/fail/BLOCKED/SKIPPED 결과를 명확히 기록, 실패 분석(RCA) 및 개선점 도출
+---
+
 # Run Integration Test — 통합 테스트 Skill SPEC
 
 ## 메타
 
 - **상태**: In Review
 - **버전**: v0.1
-- **작성일**: 2026-07-20
+- **작성자**: PMO
 - **최종갱신일**: 2026-07-20
-- **작성자**: [PMO 책임자]
-- **검토자**: [TST 게이트 리뷰어]
-- **승인자**: [PMO]
-- **대상**: [통합 테스트 대상 모듈/시스템명]
-- **단계(phase)**: tst
-- **액션(action)**: run-integration-test
-- **적용 범위**: 통합 테스트 plan 생성 + 직/병렬 오케스트레이션 + 성/패 기록 + 실패 분석/개선점
-- **선행 산출물(predecessors)**: [예: `PLN-CHARTER-001-v1.0`, `DSN-SPEC-007-v0.3`]
-- **후행 산출물(successors)**: `TST-PLAN-<대상>-v<버전>.md`, `TST-REPORT-<대상>-v<버전>.md`, 개선점 보고
-- **연계 sub-agent**: `agent-tst-feature-tester-v0.1` (본 skill의 step 6.6에서 호출)
-- **참조 기획서/설계 문서**: `01-planning/`, `02-design/` 의 상대 경로 — 읽기 전용
 
 ## 1. 목적
 
@@ -194,7 +188,7 @@
 
 ## 11. 비범위 / 제한사항
 
-- E2E·성능·부하·보안 테스트는 본 skill의 비범위 (각 전용 agent 영역)
+- E2E·성능/부하·보안 테스트는 본 skill의 비범위 (각 전용 agent 영역)
 - `01-planning/`, `02-design/` 폴더는 **읽기 전용으로만** 참조하며, 그 어떤 산출물도 수정·생성하지 않는다 (`README.md` §5 "빈 폴더 보호" 준수)
 - `03-development/` 산출물은 **수정 비범위** — 결함 발견 시 TST-REPORT로 인계하고 DEV 단계 책임자가 처리
 - **`agent-tst-feature-tester-v0.1` 은 호출만** — 해당 SPEC 자체를 수정하지 않는다
@@ -217,3 +211,4 @@
 | --- | --- | --- | --- |
 | v0.1 | 2026-07-20 | PMO | 초안(Draft) 작성 — 통합 테스트 skill `run-integration-test` 정의 |
 | v0.1 | 2026-07-20 | PMO | Draft → In Review 게이트 진입 — 작성자=[PMO 책임자], 검토자=[TST 게이트 리뷰어], 승인자=[PMO] placeholder 유지 |
+| v0.1 | 2026-07-20 | PMO | 책임자 확정 — 작성자=PMO, 검토자=PMO, 승인자=PMO 통일 (placeholder 해소) |
