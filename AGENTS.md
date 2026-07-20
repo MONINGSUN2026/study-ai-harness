@@ -18,8 +18,12 @@
 
 ## 3. 상태(Status) 규칙
 
-문서 상단 메타에 `Draft` / `In Review` / `Approved` / `Superseded` / `Archived` 중 하나를 명시합니다.
+- 문서 상단 메타에 `Decided` / `Superseded` / `Archived` 중 하나를 명시합니다.
+- `Draft`, `In Review`, `Approved` 상태는 사용하지 않습니다.
+- 아직 결정되지 않은 논의, 검토 메모, 임시 초안은 정식 산출물로 등록하지 않습니다.
 
 ## 4. 변경관리
 
-`Draft` → `In Review` → `Approved`. 단계 전환은 게이트 리뷰를 통과해야 합니다.
+- 게이트 리뷰와 단계 전환 절차는 폐지합니다.
+- 정식 문서는 회의 또는 담당자 판단으로 결정된 사항만 기록합니다.
+- 결정 변경 시 기존 문서는 `Superseded` 또는 `Archived` 로 전환하고, 새 버전 문서에 변경된 결정을 기록합니다.

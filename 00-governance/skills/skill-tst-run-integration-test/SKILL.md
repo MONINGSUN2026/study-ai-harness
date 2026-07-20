@@ -7,7 +7,7 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 
 ## 메타
 
-- **상태**: In Review
+- **상태**: Decided
 - **버전**: v0.1
 - **작성자**: PMO
 - **최종갱신일**: 2026-07-20
@@ -46,7 +46,7 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 
 본 skill이 활성화되는 조건:
 
-- DEV 단계 완료 보고 + 기획서(SPEC/CHARTER/요구사항) Approved 상태
+- DEV 단계 완료 보고 + 기획서(SPEC/CHARTER/요구사항) Decided 상태
 - PMO/TST 책임자의 통합 테스트 요청
 - 빈도: 릴리즈 사이클당 1~수회 (feature-tester보다 빈도 낮음)
 
@@ -67,8 +67,8 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 - DEV 단계 **완료 보고** 수신
 - 대상 모듈의 **인터페이스·의존성 명세**가 SPEC에 기재되어 있음
 - **테스트 환경**(런타임, 의존성, 픽스처, 통합용 인프라)이 가용
-- 기획서(`01-planning/`, `02-design/`)가 **Approved** 상태
-- **feature-tester sub-agent** 가용 (In Review 또는 Approved) — step 6.6에서 호출
+- 기획서(`01-planning/`, `02-design/`)가 **Decided** 상태
+- **feature-tester sub-agent** 가용 (Decided) — step 6.6에서 호출
 
 ## 6. 절차 (직/병렬 순환)
 
@@ -78,17 +78,17 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 
 - **입력**: 현재 기획(SPEC/CHARTER/요구사항), 대상 모듈 인터페이스
 - **활동**: acceptance criteria를 통합 테스트 항목으로 분해, 의존성 그래프 작성
-- **산출물**: `TST-PLAN-<대상>-v<버전>.md` (Draft, `04-testing/test-plans/`)
+- **산출물**: `TST-PLAN-<대상>-v<버전>.md` (Decided, `04-testing/test-plans/`)
 
-### 6.2 plan 검토/승인
+### 6.2 plan 검토/결정
 
 - **입력**: 6.1의 TST-PLAN
 - **활동**: TST 책임자가 plan 검토 (커버리지, 의존성, 직/병렬 분할 적정성)
-- **산출물**: TST-PLAN에 검토 코멘트, 승인 여부 결정
+- **산출물**: TST-PLAN에 검토 코멘트, 결정 여부 결정
 
 ### 6.3 plan 실행 단계 분할
 
-- **입력**: 6.2에서 승인된 TST-PLAN
+- **입력**: 6.2에서 결정된 TST-PLAN
 - **활동**: 의존성 그래프를 분석하여 **직렬 그룹**(의존성 순서)과 **병렬 그룹**(독립적) 결정
 - **산출물**: 단계 분할표(직렬 그룹 ID, 병렬 그룹 ID, 의존성 관계)
 
@@ -137,8 +137,8 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 - **입력**: 6.1·6.8·6.9의 모든 산출물
 - **활동**: `TST-PLAN`, `TST-REPORT`, 개선점 보고 작성
 - **산출물**:
-    - `TST-PLAN-<대상>-v<버전>.md` (Approved)
-    - `TST-REPORT-<대상>-v<버전>.md` (Draft, `04-testing/reports/`)
+    - `TST-PLAN-<대상>-v<버전>.md` (Decided)
+    - `TST-REPORT-<대상>-v<버전>.md` (Decided, `04-testing/reports/`)
     - 개선점 보고(PMO/DEV 인계용)
 
 ## 7. 성/패 기록 방식
@@ -183,7 +183,7 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 
 - **1차**: TST 단계 책임자(검토자) 통보. 형식: `TST-REPORT`의 "실패 요약" 섹션
 - **2차**: DEV 단계 책임자에게 결함 재작업 요청. 형식: 결함 티켓 + TST-REPORT 첨부 + 개선점 권고
-- **3차**: PMO 승인자 보고. **심각 결함(critical) 발견 시 24시간 이내** 보고
+- **3차**: PMO 결정권자 보고. **심각 결함(critical) 발견 시 24시간 이내** 보고
 - **공통**: 모든 에스컬레이션은 `TST-REPORT`를 단일 진실 공급원(SSoT)으로 사용, 개선점 보고 첨부
 
 ## 11. 비범위 / 제한사항
@@ -195,7 +195,7 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 
 ## 12. 연계 sub-agent 명세
 
-본 skill은 §6.6에서 `agent-tst-feature-tester-v0.1` (sub-agent, In Review)를 **step 중 하나**로 호출한다.
+본 skill은 §6.6에서 `agent-tst-feature-tester-v0.1` (sub-agent, Decided)를 **step 중 하나**로 호출한다.
 
 - **호출 목적**: 단위/최소 통합 차원의 빠른 검수 결과를 통합 테스트 결과에 보완
 - **호출 인터페이스** (해당 SPEC 참조):
@@ -209,6 +209,6 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 
 | 버전 | 일자 | 작성자 | 변경 요약 |
 | --- | --- | --- | --- |
-| v0.1 | 2026-07-20 | PMO | 초안(Draft) 작성 — 통합 테스트 skill `run-integration-test` 정의 |
-| v0.1 | 2026-07-20 | PMO | Draft → In Review 게이트 진입 — 작성자=[PMO 책임자], 검토자=[TST 게이트 리뷰어], 승인자=[PMO] placeholder 유지 |
-| v0.1 | 2026-07-20 | PMO | 책임자 확정 — 작성자=PMO, 검토자=PMO, 승인자=PMO 통일 (placeholder 해소) |
+| v0.1 | 2026-07-20 | PMO | 결정 문서(Decided)로 정리 — 통합 테스트 skill `run-integration-test` 정의 |
+| v0.1 | 2026-07-20 | PMO | 결정 기록 정책 반영 — 작성자=[PMO 책임자], 검토자=[TST 검토자], 결정권자=[PMO] placeholder 유지 |
+| v0.1 | 2026-07-20 | PMO | 책임자 확정 — 작성자=PMO, 검토자=PMO, 결정권자=PMO 통일 (placeholder 해소) |

@@ -1,4 +1,4 @@
-﻿---
+---
 name: skill-gov-commit-classify
 description: git 변경 이력을 문서 단락과 디렉터리 단위로 분류하고, Conventional Commits 형식으로 부분 스테이징 및 커밋을 수행하는 거버넌스 스킬
 ---
@@ -7,12 +7,12 @@ description: git 변경 이력을 문서 단락과 디렉터리 단위로 분류
 
 ## 메타
 
-- **상태**: Draft
+- **상태**: Decided
 - **버전**: v0.1
 - **작성일**: 2026-07-20
 - **최종갱신일**: 2026-07-20
 - **책임자**: MONINGSUN
-- **승인자**: MONINGSUN
+- **결정권자**: MONINGSUN
 - **인코딩**: UTF-8
 
 ## 1. 목적
