@@ -1,0 +1,34 @@
+﻿# API 설계 명세
+
+## 메타
+- **상태**: Decided
+- **버전**: v0.2
+- **작성일**: 2026-07-20
+- **책임자**: MONINGSUN
+- **결정권자**: MONINGSUN
+
+## 관련 문서
+- `../../01-planning/requirements/PLN-SPEC-001-v0.2.md`
+- `../architecture/DSN-SPEC-001-v0.2.md`
+- `DSN-SPEC-001-v0.1.md`
+
+## 1. 공통 기준
+- 요청과 응답은 JSON을 기본으로 한다.
+- 인증은 세션 기반으로 처리한다.
+- 관리자 삭제 권한은 API 권한 검사에서 별도로 구분한다.
+
+## 2. API 목록
+| ID | Method | Path | 권한 | 목적 | 관련 요구사항 |
+| --- | --- | --- | --- | --- | --- |
+| API-1 | GET | `/api/posts` | 공개 | 게시글 목록 조회 | FR-PRD-1 |
+| API-2 | GET | `/api/posts/{postId}` | 공개 | 게시글 상세 조회 | FR-PRD-2 |
+| API-3 | POST | `/api/posts` | 로그인 사용자 | 게시글 작성 | FR-PRD-5, FR-PRD-8 |
+| API-4 | PUT | `/api/posts/{postId}` | 작성자 | 게시글 수정 | FR-PRD-6, FR-PRD-9 |
+| API-5 | DELETE | `/api/posts/{postId}` | 관리자 | 게시글 삭제 | FR-PRD-7 |
+| API-6 | POST | `/api/auth/signup` | 공개 | 회원가입 | FR-PRD-3 |
+| API-7 | POST | `/api/auth/login` | 공개 | 로그인 및 세션 생성 | FR-PRD-4 |
+| API-8 | POST | `/api/auth/logout` | 로그인 사용자 | 로그아웃 및 세션 종료 | FR-PRD-4 |
+| API-9 | GET | `/api/auth/me` | 로그인 사용자 | 현재 사용자 확인 | FR-PRD-4 |
+
+## 3. 결정 근거
+- **결정 근거**: 본 문서는 `GOV-REPORT-003-v1.0.md` 결정에 따라 `DSN-SPEC-001-v0.1.md`를 대체한다.
