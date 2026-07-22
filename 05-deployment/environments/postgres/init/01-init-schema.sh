@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+
+if [ -z "${DB_APP_USERNAME:-}" ] ||
+  [ -z "${DB_APP_PASSWORD:-}" ] ||
+  [ -z "${POSTGRES_DB:-}" ] ||
+  [ -z "${POSTGRES_USER:-}" ]; then
+  echo "Required database initialization environment variables are missing." >&2
+  exit 1
+fi
+
+psql -v ON_ERROR_STOP=1 \
+  --username "$POSTGRES_USER" \
+  --dbname "$POSTGRES_DB" \
+  --set app_username="$DB_APP_USERNAME" \
+  --set app_password="$DB_APP_PASSWORD" <<-'SQL'
+SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', :'app_username', :'app_password')
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM pg_catalog.pg_roles
+  WHERE rolname = :'app_username'
+)\gexec
+
+CREATE TABLE IF NOT EXISTS TB_USER (
+  USER_KEY BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  USERNAME VARCHAR(100) NOT NULL UNIQUE,
+  PASSWORD_HASH VARCHAR(255) NOT NULL,
+  DISPLAY_NAME VARCHAR(100) NOT NULL,
+  ROLE VARCHAR(20) NOT NULL CHECK (ROLE IN ('USER', 'ADMIN')),
+  CREATED_AT TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UPDATED_AT TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS TB_POST (
+  POST_KEY BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  TITLE VARCHAR(200) NOT NULL,
+  CONTENT TEXT NOT NULL,
+  USER_KEY BIGINT NOT NULL REFERENCES TB_USER(USER_KEY),
+  CREATED_AT TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UPDATED_AT TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+SELECT format('GRANT CONNECT ON DATABASE %I TO %I', current_database(), :'app_username')\gexec
+SELECT format('GRANT USAGE ON SCHEMA public TO %I', :'app_username')\gexec
+SELECT format('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO %I', :'app_username')\gexec
+SELECT format('GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO %I', :'app_username')\gexec
+SELECT format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO %I', :'app_username')\gexec
+SELECT format('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO %I', :'app_username')\gexec
+SQL

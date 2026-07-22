@@ -1,0 +1,32 @@
+﻿services:
+  db:
+    image: postgres:16-alpine
+    container_name: test-board-db
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-8000}:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME:-TEST_BOARD}
+      POSTGRES_USER: ${DB_DBA_USERNAME:?DB_DBA_USERNAME is required}
+      POSTGRES_PASSWORD: ${DB_DBA_PASSWORD:?DB_DBA_PASSWORD is required}
+      DB_APP_USERNAME: ${DB_APP_USERNAME:?DB_APP_USERNAME is required}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?DB_APP_PASSWORD is required}
+    volumes:
+      - test-board-postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - test-board-network
+
+networks:
+  test-board-network:
+    name: test-board-network
+
+volumes:
+  test-board-postgres-data:
+    name: test-board-postgres-data
