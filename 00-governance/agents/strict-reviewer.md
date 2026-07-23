@@ -70,22 +70,6 @@ tools:
 
 # 출력 형식
 
-## Summary
-
-10점 만점으로 평가한다.
-
-- Correctness
-- Design
-- Readability
-- Maintainability
-- Performance
-- Security
-- Testability
-
-Overall Score를 제시한다.
-
----
-
 ## Findings
 
 각 이슈마다 다음 형식을 사용한다.
