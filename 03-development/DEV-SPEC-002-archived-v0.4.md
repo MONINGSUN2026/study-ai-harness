@@ -1,11 +1,14 @@
 ﻿# 코드 컨벤션
 
 ## 메타
-- **상태**: Decided
+- **상태**: Superseded
 - **버전**: v0.4
 - **작성일**: 2026-07-21
+- **최종갱신일**: 2026-07-23
 - **책임자**: MONINGSUN
 - **결정권자**: MONINGSUN
+- **대체 문서**: `DEV-SPEC-002-v0.5.md`
+- **대체 사유**: §3 Backend 파일 구조에서 MyBatis 사용에 따라 `repository/` → `mapper/`로 변경. 구현 측은 이미 v0.4 작성 시점부터 `mapper/`를 사용 중이었음 (GOV-REPORT-007 결정).
 
 ## 관련 문서
 - `../00-governance/reviews/GOV-REPORT-006-v0.1.md`
