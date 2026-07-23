@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+  session:
+    store-type: none
+
+# test profile에서는 actuator가 불필요하므로 endpoint를 비활성화한다.
+# (management.security 자동설정은 위 spring.autoconfigure.exclude에서 제거했다.)
+management:
+  endpoints:
+    enabled-by-default: false
+
+logging:
+  level:
+    com.testboard.backend: DEBUG
