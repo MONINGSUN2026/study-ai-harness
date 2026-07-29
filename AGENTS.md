@@ -1,4 +1,4 @@
-﻿# AGENTS.md — PMO 문서관리 핵심 규칙
+﻿# AGENTS.md — 문서관리 핵심 규칙
 
 상세 항목은 `README.md` 를 참조합니다.
 
