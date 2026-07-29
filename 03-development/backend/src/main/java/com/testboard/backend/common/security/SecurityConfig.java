@@ -42,12 +42,11 @@ import java.time.LocalDateTime;
  * 현재 CORS를 비활성화한 상태이며, 추후 production 배포 시 reverse proxy로 동일 출처로 통합하거나
  * 별도 CORS 설정을 추가하는 결정이 필요하다 (DEP-SPEC-001 §3 참고).
  *
- * <p>test profile에서는 본 설정이 로드되지 않는다. application-test.yml이
- * SecurityAutoConfiguration을 exclude하므로 HttpSecurity 빈이 존재하지 않기 때문이다.
- * 보안 통합 테스트가 필요해지면 별도 test config를 작성한다.
+ * <p>test profile 에서는 {@code @Profile("test")} 가 붙은
+ * {@link #testSecurityFilterChain} 만 활성화되어 모든 요청을 permit 한다.
+ * 이를 통해 {@code @WithMockUser} / {@code MockMvc} 기반 인가 테스트가 가능하다.
  */
 @Configuration
-@Profile("!test")
 public class SecurityConfig {
 
     private final ObjectMapper objectMapper;
@@ -57,6 +56,7 @@ public class SecurityConfig {
     }
 
     @Bean
+    @Profile("!test")
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
@@ -80,6 +80,23 @@ public class SecurityConfig {
                 .authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())
             );
+        return http.build();
+    }
+
+    /**
+     * test profile 전용 permit-all SecurityFilterChain.
+     *
+     * <p>application-test.yml 은 SecurityAutoConfiguration 을 exclude 하지 않으므로
+     * test 컨텍스트에서도 본 클래스가 로드되며, {@code @Profile("test")} 가 붙은 본 빈이
+     * 활성화되어 모든 요청을 permit 한다. 이를 통해 {@code @WithMockUser} / {@code MockMvc}
+     * 기반의 인가 회귀 테스트가 가능하다.
+     */
+    @Bean
+    @Profile("test")
+    public SecurityFilterChain testSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(AbstractHttpConfigurer::disable)
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
         return http.build();
     }
 

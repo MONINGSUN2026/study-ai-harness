@@ -4,15 +4,12 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password: ""
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
-      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
   session:
     store-type: none
 
-# test profile에서는 actuator가 불필요하므로 endpoint를 비활성화한다.
-# (management.security 자동설정은 위 spring.autoconfigure.exclude에서 제거했다.)
+# test profile 에서는 actuator 가 불필요하므로 endpoint 를 비활성화한다.
+# Spring Security 는 SecurityConfig.testSecurityFilterChain(@Profile("test")) 이 처리하므로
+# SecurityAutoConfiguration exclude 는 불필요하다.
 management:
   endpoints:
     enabled-by-default: false
