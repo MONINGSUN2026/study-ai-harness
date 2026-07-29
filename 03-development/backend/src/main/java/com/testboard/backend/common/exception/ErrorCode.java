@@ -17,7 +17,11 @@ public enum ErrorCode {
     UNAUTHORIZED("AUTH-4010", HttpStatus.UNAUTHORIZED, "인증이 필요합니다"),
     FORBIDDEN("AUTH-4030", HttpStatus.FORBIDDEN, "권한이 없습니다"),
     NOT_FOUND("REQ-4040", HttpStatus.NOT_FOUND, "리소스를 찾을 수 없습니다"),
+    METHOD_NOT_ALLOWED("REQ-4050", HttpStatus.METHOD_NOT_ALLOWED, "허용되지 않는 HTTP 메서드입니다"),
+    NOT_ACCEPTABLE("REQ-4060", HttpStatus.NOT_ACCEPTABLE, "요청한 Accept 헤더를 만족할 수 없습니다"),
     CONFLICT("REQ-4090", HttpStatus.CONFLICT, "요청이 현재 리소스 상태와 충돌합니다"),
+    PAYLOAD_TOO_LARGE("REQ-4130", HttpStatus.PAYLOAD_TOO_LARGE, "요청 크기가 제한을 초과했습니다"),
+    UNSUPPORTED_MEDIA_TYPE("REQ-4150", HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 Content-Type입니다"),
     VALIDATION_FAILED("REQ-4220", HttpStatus.UNPROCESSABLE_ENTITY, "입력값 검증에 실패했습니다"),
     INTERNAL_ERROR("SYS-5000", HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다");
 
