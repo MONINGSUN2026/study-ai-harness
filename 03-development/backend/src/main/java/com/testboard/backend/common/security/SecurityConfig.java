@@ -9,12 +9,20 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -45,6 +53,11 @@ import java.time.LocalDateTime;
  * <p>test profile 에서는 {@code @Profile("test")} 가 붙은
  * {@link #testSecurityFilterChain} 만 활성화되어 모든 요청을 permit 한다.
  * 이를 통해 {@code @WithMockUser} / {@code MockMvc} 기반 인가 테스트가 가능하다.
+ *
+ * <p><strong>인증 매니저</strong>:
+ * 로그인은 controller에서 {@link AuthenticationManager}를 직접 호출하여 처리한다.
+ * 본 설정은 {@link UserDetailsService} + {@link PasswordEncoder}로
+ * DaoAuthenticationProvider를 구성하여 AuthenticationManager 빈으로 노출한다.
  */
 @Configuration
 public class SecurityConfig {
@@ -57,14 +70,23 @@ public class SecurityConfig {
 
     @Bean
     @Profile("!test")
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+        HttpSecurity http,
+        SecurityContextRepository securityContextRepository,
+        SessionAuthenticationStrategy sessionAuthenticationStrategy
+    ) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .formLogin(AbstractHttpConfigurer::disable)
             .cors(AbstractHttpConfigurer::disable)
+            .securityContext(securityContext -> securityContext
+                .securityContextRepository(securityContextRepository)
+                .requireExplicitSave(true)
+            )
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                .sessionAuthenticationStrategy(sessionAuthenticationStrategy)
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/signup", "/api/auth/login").permitAll()
@@ -92,12 +114,41 @@ public class SecurityConfig {
      * 기반의 인가 회귀 테스트가 가능하다.
      */
     @Bean
+    @Profile("!test")
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    @Bean
+    @Profile("!test")
+    public SessionAuthenticationStrategy sessionAuthenticationStrategy() {
+        return new ChangeSessionIdAuthenticationStrategy();
+    }
+
+    @Bean
     @Profile("test")
     public SecurityFilterChain testSecurityFilterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
         return http.build();
+    }
+
+    /**
+     * AuthenticationManager 빈.
+     *
+     * <p>{@link com.testboard.backend.auth.controller.AuthController#login}에서 직접 호출하여
+     * username/password 검증을 위임한다. Spring Boot auto-configuration이 등록하는
+     * {@link AuthenticationConfiguration}은 ApplicationContext의 {@link UserDetailsService}와
+     * {@link PasswordEncoder}를 자동으로 DaoAuthenticationProvider에 주입한다.
+     *
+     * <p>test profile에서는 {@link UserDetailsService} 빈이 등록되지 않으므로 본 빈도 비활성화한다.
+     * test 환경은 {@code testSecurityFilterChain}이 모든 요청을 permit 하므로 인증 매니저가 불필요하다.
+     */
+    @Bean
+    @Profile("!test")
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
     }
 
     @Bean
