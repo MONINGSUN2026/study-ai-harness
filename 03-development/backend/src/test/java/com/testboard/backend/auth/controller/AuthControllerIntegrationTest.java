@@ -223,4 +223,42 @@ class AuthControllerIntegrationTest {
             .andExpect(jsonPath("$.code").value("REQ-4220"))
             .andExpect(jsonPath("$.details.username").exists());
     }
+
+    // ===== API-8 logout =====
+
+    @Test
+    @DisplayName("API-8 인증된 logout 요청은 200 OK를 반환하고 세션을 무효화한다")
+    void logout_authenticatedUser_invalidatesSession() throws Exception {
+        String hashed = passwordEncoder.encode("Password1!");
+        jdbcTemplate.update(
+            "INSERT INTO TB_USER (USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE) VALUES (?, ?, ?, ?)",
+            "alice_01", hashed, "Alice", "USER"
+        );
+
+        LoginRequest req = new LoginRequest("alice_01", "Password1!");
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(req)))
+            .andExpect(status().isOk())
+            .andReturn();
+
+        MockHttpSession authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+        assertThat(authenticatedSession).isNotNull();
+
+        mockMvc.perform(post("/api/auth/logout").session(authenticatedSession))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value("OK"))
+            .andExpect(jsonPath("$.message").value("success"));
+
+        assertThat(authenticatedSession.isInvalid()).isTrue();
+    }
+
+    @Test
+    @DisplayName("API-8 비로그인 logout 요청은 401 UNAUTHORIZED를 반환한다")
+    void logout_unauthenticatedUser_returns401() throws Exception {
+        mockMvc.perform(post("/api/auth/logout"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("AUTH-4010"));
+    }
+
 }

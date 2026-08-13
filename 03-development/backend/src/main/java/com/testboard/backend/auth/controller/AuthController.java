@@ -20,6 +20,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -94,4 +95,16 @@ public class AuthController {
             .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED, "인증 결과를 찾을 수 없습니다"));
         return ApiResponse.ok(AuthUserResponse.from(user));
     }
+
+    @PostMapping("/logout")
+    public ApiResponse<Void> logout(
+        HttpServletRequest httpRequest,
+        HttpServletResponse httpResponse,
+        Authentication authentication
+    ) {
+        new SecurityContextLogoutHandler().logout(httpRequest, httpResponse, authentication);
+        SecurityContextHolder.clearContext();
+        return ApiResponse.ok();
+    }
+
 }
