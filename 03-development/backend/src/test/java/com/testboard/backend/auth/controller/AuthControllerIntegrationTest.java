@@ -20,6 +20,7 @@ import jakarta.servlet.http.HttpSession;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -325,5 +326,164 @@ class AuthControllerIntegrationTest {
             .andExpect(jsonPath("$.code").value("AUTH-4010"));
     }
 
+
+    // ===== 개인정보 수정 =====
+
+    @Test
+    @DisplayName("displayName 수정은 200 OK와 최신 사용자 정보를 반환한다")
+    void updateMe_displayName_returnsUpdatedUser() throws Exception {
+        String hashed = passwordEncoder.encode("Password1!");
+        jdbcTemplate.update(
+            "INSERT INTO TB_USER (USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE) VALUES (?, ?, ?, ?)",
+            "alice_01", hashed, "Alice", "USER"
+        );
+
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new LoginRequest("alice_01", "Password1!"))))
+            .andExpect(status().isOk())
+            .andReturn();
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+
+        mockMvc.perform(patch("/api/auth/me")
+                .session(session)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"displayName\":\"Alice Updated\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.username").value("alice_01"))
+            .andExpect(jsonPath("$.data.userKey").isNumber())
+            .andExpect(jsonPath("$.data.displayName").value("Alice Updated"))
+            .andExpect(jsonPath("$.data.passwordHash").doesNotExist());
+
+        mockMvc.perform(get("/api/auth/me").session(session))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.displayName").value("Alice Updated"));
+    }
+
+    @Test
+    @DisplayName("newPassword 수정은 BCrypt hash를 새 값으로 저장한다")
+    void updateMe_newPassword_storesNewBcryptHash() throws Exception {
+        String oldHash = passwordEncoder.encode("Password1!");
+        jdbcTemplate.update(
+            "INSERT INTO TB_USER (USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE) VALUES (?, ?, ?, ?)",
+            "alice_01", oldHash, "Alice", "USER"
+        );
+
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new LoginRequest("alice_01", "Password1!"))))
+            .andExpect(status().isOk())
+            .andReturn();
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+
+        mockMvc.perform(patch("/api/auth/me")
+                .session(session)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"newPassword\":\"NewPassword1!\"}"))
+            .andExpect(status().isOk());
+
+        String newHash = jdbcTemplate.queryForObject(
+            "SELECT PASSWORD_HASH FROM TB_USER WHERE USERNAME = ?",
+            String.class,
+            "alice_01"
+        );
+        assertThat(newHash).isNotEqualTo(oldHash);
+        assertThat(passwordEncoder.matches("NewPassword1!", newHash)).isTrue();
+    }
+
+    @Test
+    @DisplayName("displayName과 newPassword 동시 수정은 두 값을 모두 변경한다")
+    void updateMe_bothFields_updatesBothValues() throws Exception {
+        String oldHash = passwordEncoder.encode("Password1!");
+        jdbcTemplate.update(
+            "INSERT INTO TB_USER (USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE) VALUES (?, ?, ?, ?)",
+            "alice_01", oldHash, "Alice", "USER"
+        );
+
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new LoginRequest("alice_01", "Password1!"))))
+            .andExpect(status().isOk())
+            .andReturn();
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+
+        mockMvc.perform(patch("/api/auth/me")
+                .session(session)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"displayName\":\"Alice Both\",\"newPassword\":\"NewPassword1!\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.displayName").value("Alice Both"));
+
+        String[] values = jdbcTemplate.queryForObject(
+            "SELECT DISPLAY_NAME, PASSWORD_HASH FROM TB_USER WHERE USERNAME = ?",
+            (rs, rowNum) -> new String[]{rs.getString("DISPLAY_NAME"), rs.getString("PASSWORD_HASH")},
+            "alice_01"
+        );
+        assertThat(values[0]).isEqualTo("Alice Both");
+        assertThat(passwordEncoder.matches("NewPassword1!", values[1])).isTrue();
+    }
+
+    @Test
+    @DisplayName("변경 필드가 없는 개인정보 수정 요청은 422를 반환한다")
+    void updateMe_emptyRequest_returns422() throws Exception {
+        String hashed = passwordEncoder.encode("Password1!");
+        jdbcTemplate.update(
+            "INSERT INTO TB_USER (USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE) VALUES (?, ?, ?, ?)",
+            "alice_01", hashed, "Alice", "USER"
+        );
+
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new LoginRequest("alice_01", "Password1!"))))
+            .andExpect(status().isOk())
+            .andReturn();
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+
+        mockMvc.perform(patch("/api/auth/me")
+                .session(session)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.code").value("REQ-4220"));
+    }
+
+    @Test
+    @DisplayName("잘못된 개인정보 수정 값은 422를 반환한다")
+    void updateMe_invalidFields_returns422() throws Exception {
+        String hashed = passwordEncoder.encode("Password1!");
+        jdbcTemplate.update(
+            "INSERT INTO TB_USER (USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE) VALUES (?, ?, ?, ?)",
+            "alice_01", hashed, "Alice", "USER"
+        );
+
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new LoginRequest("alice_01", "Password1!"))))
+            .andExpect(status().isOk())
+            .andReturn();
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+
+        mockMvc.perform(patch("/api/auth/me")
+                .session(session)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"displayName\":\"\",\"newPassword\":\"short\"}"))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.code").value("REQ-4220"));
+    }
+
+    @Test
+    @DisplayName("비로그인 개인정보 수정 요청은 401을 반환한다")
+    void updateMe_unauthenticated_returns401() throws Exception {
+        mockMvc.perform(patch("/api/auth/me")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"displayName\":\"Alice Updated\"}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("AUTH-4010"));
+    }
 
 }

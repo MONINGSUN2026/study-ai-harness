@@ -2,6 +2,7 @@ package com.testboard.backend.auth.controller;
 
 import com.testboard.backend.auth.dto.AuthUserResponse;
 import com.testboard.backend.auth.dto.LoginRequest;
+import com.testboard.backend.auth.dto.ProfileUpdateRequest;
 import com.testboard.backend.auth.dto.SignupRequest;
 import com.testboard.backend.auth.service.AuthService;
 import com.testboard.backend.common.exception.BusinessException;
@@ -25,6 +26,7 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -113,6 +115,37 @@ public class AuthController {
     public ApiResponse<AuthUserResponse> me(@AuthenticationPrincipal AuthUser authUser) {
         User user = authService.findByUserKey(authUser.getUserKey())
             .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED, "인증 결과를 찾을 수 없습니다"));
+        return ApiResponse.ok(AuthUserResponse.from(user));
+    }
+
+    @PatchMapping("/me")
+    public ApiResponse<AuthUserResponse> updateMe(
+        @AuthenticationPrincipal AuthUser authUser,
+        @Valid @RequestBody ProfileUpdateRequest request,
+        HttpServletRequest httpRequest,
+        HttpServletResponse httpResponse
+    ) {
+        User user = authService.updateProfile(authUser.getUserKey(), request);
+        Authentication currentAuthentication = SecurityContextHolder.getContext().getAuthentication();
+        AuthUser updatedPrincipal = new AuthUser(
+            user.getUserKey(),
+            user.getUsername(),
+            user.getDisplayName(),
+            user.getPasswordHash(),
+            currentAuthentication.getAuthorities()
+        );
+        UsernamePasswordAuthenticationToken updatedAuthentication =
+            new UsernamePasswordAuthenticationToken(
+                updatedPrincipal,
+                null,
+                currentAuthentication.getAuthorities()
+            );
+        updatedAuthentication.setDetails(currentAuthentication.getDetails());
+        SecurityContext updatedContext = SecurityContextHolder.createEmptyContext();
+        updatedContext.setAuthentication(updatedAuthentication);
+        SecurityContextHolder.setContext(updatedContext);
+        securityContextRepository.saveContext(updatedContext, httpRequest, httpResponse);
+
         return ApiResponse.ok(AuthUserResponse.from(user));
     }
 

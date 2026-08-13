@@ -24,5 +24,18 @@
         WHERE USER_KEY = #{userKey}
     </select>
 
+    <update id="updateProfile">
+        UPDATE TB_USER
+        <set>
+            <if test="displayName != null">
+                DISPLAY_NAME = #{displayName},
+            </if>
+            <if test="passwordHash != null">
+                PASSWORD_HASH = #{passwordHash},
+            </if>
+            UPDATED_AT = CURRENT_TIMESTAMP
+        </set>
+        WHERE USER_KEY = #{userKey}
+    </update>
 
 </mapper>

@@ -1,6 +1,7 @@
 package com.testboard.backend.auth.service;
 
 import com.testboard.backend.auth.dto.AuthUserResponse;
+import com.testboard.backend.auth.dto.ProfileUpdateRequest;
 import com.testboard.backend.auth.dto.SignupRequest;
 import com.testboard.backend.common.exception.BusinessException;
 import com.testboard.backend.common.exception.ErrorCode;
@@ -66,4 +67,24 @@ public class AuthService {
         return userMapper.findByUserKey(userKey);
     }
 
+    /**
+     * 로그인 사용자의 displayName/passwordHash를 선택적으로 수정한다.
+     */
+    @Transactional
+    public User updateProfile(Long userKey, ProfileUpdateRequest request) {
+        if (request.displayName() == null && request.newPassword() == null) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, "변경할 개인정보가 없습니다");
+        }
+
+        String passwordHash = request.newPassword() == null
+            ? null
+            : passwordEncoder.encode(request.newPassword());
+        int updatedRows = userMapper.updateProfile(userKey, request.displayName(), passwordHash);
+        if (updatedRows == 0) {
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "인증 결과를 찾을 수 없습니다");
+        }
+
+        return userMapper.findByUserKey(userKey)
+            .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED, "인증 결과를 찾을 수 없습니다"));
+    }
 }

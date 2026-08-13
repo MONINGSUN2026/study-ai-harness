@@ -2,6 +2,7 @@ package com.testboard.backend.mapper.auth;
 
 import com.testboard.backend.entity.User;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.Optional;
 
@@ -30,4 +31,12 @@ public interface UserMapper {
      */
     Optional<User> findByUserKey(Long userKey);
 
+    /**
+     * displayName 및 passwordHash를 선택적으로 수정한다.
+     */
+    int updateProfile(
+        @Param("userKey") Long userKey,
+        @Param("displayName") String displayName,
+        @Param("passwordHash") String passwordHash
+    );
 }
