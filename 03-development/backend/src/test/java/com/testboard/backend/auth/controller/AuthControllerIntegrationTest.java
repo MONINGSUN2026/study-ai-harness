@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import jakarta.servlet.http.HttpSession;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -251,6 +252,9 @@ class AuthControllerIntegrationTest {
             .andExpect(jsonPath("$.message").value("success"));
 
         assertThat(authenticatedSession.isInvalid()).isTrue();
+        mockMvc.perform(get("/api/auth/me").session(authenticatedSession))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("AUTH-4010"));
     }
 
     @Test
@@ -260,5 +264,66 @@ class AuthControllerIntegrationTest {
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("AUTH-4010"));
     }
+
+    // ===== API-9 me =====
+
+    @Test
+    @DisplayName("API-9 인증된 me 요청은 최신 사용자 정보를 반환한다")
+    void me_authenticatedUser_returnsCurrentUser() throws Exception {
+        String hashed = passwordEncoder.encode("Password1!");
+        jdbcTemplate.update(
+            "INSERT INTO TB_USER (USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE) VALUES (?, ?, ?, ?)",
+            "alice_01", hashed, "Alice", "USER"
+        );
+
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new LoginRequest("alice_01", "Password1!"))))
+            .andExpect(status().isOk())
+            .andReturn();
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+
+        mockMvc.perform(get("/api/auth/me").session(session))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value("OK"))
+            .andExpect(jsonPath("$.data.username").value("alice_01"))
+            .andExpect(jsonPath("$.data.displayName").value("Alice"))
+            .andExpect(jsonPath("$.data.role").value("USER"))
+            .andExpect(jsonPath("$.data.passwordHash").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("API-9 비로그인 me 요청은 401 UNAUTHORIZED를 반환한다")
+    void me_unauthenticatedUser_returns401() throws Exception {
+        mockMvc.perform(get("/api/auth/me"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("AUTH-4010"));
+    }
+
+    @Test
+    @DisplayName("API-9 세션 사용자가 DB에서 삭제되면 401 UNAUTHORIZED를 반환한다")
+    void me_missingUser_returns401() throws Exception {
+        String hashed = passwordEncoder.encode("Password1!");
+        jdbcTemplate.update(
+            "INSERT INTO TB_USER (USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE) VALUES (?, ?, ?, ?)",
+            "alice_01", hashed, "Alice", "USER"
+        );
+
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new LoginRequest("alice_01", "Password1!"))))
+            .andExpect(status().isOk())
+            .andReturn();
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+
+        jdbcTemplate.update("DELETE FROM TB_USER WHERE USERNAME = ?", "alice_01");
+
+        mockMvc.perform(get("/api/auth/me").session(session))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("AUTH-4010"));
+    }
+
 
 }

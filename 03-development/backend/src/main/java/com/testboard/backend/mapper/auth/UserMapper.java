@@ -24,4 +24,10 @@ public interface UserMapper {
      * username 단건 조회. 결과가 없으면 {@link Optional#empty()}를 반환한다.
      */
     Optional<User> findByUsername(String username);
+
+    /**
+     * 사용자 식별자로 단건 조회한다.
+     */
+    Optional<User> findByUserKey(Long userKey);
+
 }

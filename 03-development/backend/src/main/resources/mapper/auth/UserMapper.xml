@@ -18,4 +18,11 @@
         WHERE USERNAME = #{username}
     </select>
 
+    <select id="findByUserKey" parameterType="long" resultType="User">
+        SELECT USER_KEY, USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE, CREATED_AT, UPDATED_AT
+        FROM TB_USER
+        WHERE USER_KEY = #{userKey}
+    </select>
+
+
 </mapper>

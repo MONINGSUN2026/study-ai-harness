@@ -58,4 +58,12 @@ public class AuthService {
     public Optional<User> findByUsername(String username) {
         return userMapper.findByUsername(username);
     }
+
+    /**
+     * 인증 사용자 식별자로 최신 사용자 정보를 조회한다.
+     */
+    public Optional<User> findByUserKey(Long userKey) {
+        return userMapper.findByUserKey(userKey);
+    }
+
 }
