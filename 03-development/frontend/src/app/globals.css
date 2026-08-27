@@ -238,6 +238,55 @@ a {
     margin-top: 4px;
 }
 
+/* ===== search form ===== */
+
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+    margin-bottom: 16px;
+}
+
+.search-form-field {
+    flex: 1;
+    min-width: 140px;
+}
+
+.search-form-actions {
+    flex-shrink: 0;
+}
+
+/* ===== pagination ===== */
+
+.pagination {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+
+.pagination-link {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--foreground);
+    background: var(--background);
+    cursor: pointer;
+}
+
+.pagination-link:hover {
+    border-color: var(--muted);
+}
+
+.pagination-link-active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+
 /* ===== post detail ===== */
 
 .post-detail-header {

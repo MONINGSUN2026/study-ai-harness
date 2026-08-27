@@ -5,7 +5,8 @@ import type {
     LoginRequest,
     PostCreateRequest,
     PostDetailResponse,
-    PostListResponse,
+    PostListPage,
+    PostSearchRequest,
     PostUpdateRequest,
     ProfileUpdateRequest,
     SignupRequest,
@@ -143,9 +144,23 @@ async function request<T>(
  */
 export const api = {
     // --- 게시글 ---
-    /** API-1 게시글 목록 조회. */
-    listPosts: (): Promise<PostListResponse[]> =>
-        request<PostListResponse[]>("GET", "/api/posts"),
+    /**
+     * API-1 게시글 목록 조회 (검색 + 페이징).
+     * q는 제목+본문 통합 검색, author는 작성자 username/displayName 검색.
+     * page/size 생략 시 백엔드 기본값(1/10)이 적용된다.
+     */
+    listPosts: (params?: PostSearchRequest): Promise<PostListPage> => {
+        const qs = new URLSearchParams();
+        if (params?.q) qs.set("q", params.q);
+        if (params?.author) qs.set("author", params.author);
+        if (params?.page) qs.set("page", String(params.page));
+        if (params?.size) qs.set("size", String(params.size));
+        const query = qs.toString();
+        return request<PostListPage>(
+            "GET",
+            `/api/posts${query ? `?${query}` : ""}`,
+        );
+    },
 
     /** API-2 게시글 상세 조회 */
     getPost: (postKey: number): Promise<PostDetailResponse> =>
