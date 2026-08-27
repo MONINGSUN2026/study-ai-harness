@@ -22,7 +22,7 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 4. **실패 내역·원인 파악** — 실패 케이스에 대해 실패 유형, 근본 원인(RCA), 재현 조건을 분석한다.
 5. **개선점 제공** — 실패 분석을 바탕으로 코드/설계/테스트/문서 차원의 개선점을 도출한다.
 
-이 skill은 `agent-tst-feature-tester-v0.1` (sub-agent, 단위/최소 통합 검수)와 **보완 관계**로 동작한다.
+이 skill은 `agent-tst-feature-tester` (sub-agent, 단위/최소 통합 검수)와 **보완 관계**로 동작한다.
 
 ## 2. 범위
 
@@ -106,8 +106,11 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 
 ### 6.6 feature-tester 호출 (sub-agent, step 중 하나)
 
-- **입력**: 통합 테스트 중인 기능 ID 목록, 6.4·6.5의 결과
-- **활동**: `agent-tst-feature-tester-v0.1` 을 호출하여 단위/최소 통합 차원의 빠른 검수 결과를 회수
+- **입력**: 통합 테스트 중인 기능 ID 목록, 6.4·6.5의 결과, 테스트 대상 프로젝트의 `project_root`
+- **활동**: `agent-tst-feature-tester`를 호출하여 단위/최소 통합 차원의 빠른 검수 결과를 회수한다. 호출자는 필요 시 명시적 `test_command`를 함께 전달할 수 있다.
+- **실행 위치**: tester가 실행하는 모든 명령은 전달된 `project_root`를 working directory로 한다. 호출 범위를 벗어난 상위 디렉터리에서 실행하지 않는다.
+- **runner 선택**: 명시적 `test_command`가 없으면 tester가 project manifest 또는 README에서 runner를 선택한다. 실행 방법이 모호하면 tester는 추측하지 않고 `BLOCKED`로 보고한다.
+- **종료 규칙**: tester는 실행 로그와 결과 보고서를 작성한 뒤 종료한다. product code와 test code를 수정·작성하거나 실패 후 재시도하지 않는다.
 - **산출물**: feature-tester 결과(통과/실패 목록, 스모크·acceptance 매핑)
 - **통합 방식**: feature-tester 결과를 본 skill의 6.8(결과 수집)에 통합 — 단위 차원의 실패도 통합 실패로 등급 상승
 
@@ -191,14 +194,19 @@ description: 통합 테스트 실행 — 정의된 모든 feature에 대해 acce
 - E2E·성능/부하·보안 테스트는 본 skill의 비범위 (각 전용 agent 영역)
 - `01-planning/`, `02-design/` 폴더는 **읽기 전용으로만** 참조하며, 그 어떤 산출물도 수정·생성하지 않는다 (`README.md` §5 "빈 폴더 보호" 준수)
 - `03-development/` 산출물은 **수정 비범위** — 결함 발견 시 TST-REPORT로 인계하고 DEV 단계 책임자가 처리
-- **`agent-tst-feature-tester-v0.1` 은 호출만** — 해당 SPEC 자체를 수정하지 않는다
+- **`agent-tst-feature-tester`는 호출만** — 해당 SPEC 자체를 수정하지 않는다
 
 ## 12. 연계 sub-agent 명세
 
-본 skill은 §6.6에서 `agent-tst-feature-tester-v0.1` (sub-agent, Decided)를 **step 중 하나**로 호출한다.
+본 skill은 §6.6에서 `agent-tst-feature-tester` (sub-agent, Decided)를 **step 중 하나**로 호출한다.
 
 - **호출 목적**: 단위/최소 통합 차원의 빠른 검수 결과를 통합 테스트 결과에 보완
 - **호출 인터페이스** (해당 SPEC 참조):
+    - 필수 경로 입력: `project_root` (tester가 작업할 프로젝트 디렉터리)
+    - 선택 입력: 기능 ID, acceptance criteria, 테스트 범위, 명시적 `test_command`
+    - 실행 규칙: 모든 명령은 `project_root`를 working directory로 실행
+    - runner 규칙: 명시적 명령 우선, 없으면 project manifest/README 기반 선택, 모호하면 `BLOCKED`
+    - 역할 규칙: product code와 test code는 coder-agent가 작성·수정하며 tester는 실행·보고 후 종료
     - §6 절차 (요구사항 추출 → 매핑 → 실행 → 판정 → 보고)
     - §7 정상 실행·기능 확인 방식 (스모크 + acceptance)
     - §8 종료 조건 / 통과 기준

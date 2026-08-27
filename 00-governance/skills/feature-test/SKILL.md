@@ -1,6 +1,6 @@
 ---
 name: feature-test
-description: Write and run feature-focused automated test code for implemented or changed product functionality. Use when Codex needs to add, update, or verify tests for a feature, service behavior, public API, business workflow, regression, validation rule, authorization rule, or state transition after implementation.
+description: Write and run feature-focused automated test code for implemented or changed product functionality. Use when the agent needs to add, update, or verify tests for a feature, service behavior, public API, business workflow, regression, validation rule, authorization rule, or state transition after implementation.
 ---
 
 # Feature Test
