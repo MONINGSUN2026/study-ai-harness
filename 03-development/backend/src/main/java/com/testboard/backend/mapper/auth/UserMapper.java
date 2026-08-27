@@ -11,7 +11,7 @@ import java.util.Optional;
  *
  * <p>MyBatis 인터페이스이며 구현은 {@code classpath:mapper/auth/UserMapper.xml}에 둔다.
  * {@link com.testboard.backend.common.config.MyBatisConfig}의
- * {@code @MapperScan(basePackages = "com.testboard.backend.mapper")}로 자동 빈 등록된다.
+ * {@code @MapperScan}의 {@code com.testboard.backend} 하위 스캔으로 자동 빈 등록된다.
  */
 @Mapper
 public interface UserMapper {

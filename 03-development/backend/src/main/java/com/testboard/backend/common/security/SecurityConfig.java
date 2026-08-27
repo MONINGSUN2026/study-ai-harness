@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -60,6 +61,7 @@ import java.time.LocalDateTime;
  * DaoAuthenticationProvider를 구성하여 AuthenticationManager 빈으로 노출한다.
  */
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final ObjectMapper objectMapper;
@@ -89,14 +91,12 @@ public class SecurityConfig {
                 .sessionAuthenticationStrategy(sessionAuthenticationStrategy)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/signup", "/api/auth/login").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/posts", "/api/posts/*").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/info").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/posts").authenticated()
-                .requestMatchers("/api/auth/logout", "/api/auth/me").authenticated()
-                .requestMatchers(HttpMethod.PUT, "/api/posts/*").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/api/posts/*").hasRole("ADMIN")
-                .anyRequest().authenticated()
+                .requestMatchers("/api/admin/**").hasRole(SecurityRoles.ADMIN)
+                .requestMatchers("/api/**").authenticated()
+                .anyRequest().denyAll()
             )
             .exceptionHandling(exception -> exception
                 .authenticationEntryPoint(authenticationEntryPoint())
@@ -123,15 +123,6 @@ public class SecurityConfig {
     @Profile("!test")
     public SessionAuthenticationStrategy sessionAuthenticationStrategy() {
         return new ChangeSessionIdAuthenticationStrategy();
-    }
-
-    @Bean
-    @Profile("test")
-    public SecurityFilterChain testSecurityFilterChain(HttpSecurity http) throws Exception {
-        http
-            .csrf(AbstractHttpConfigurer::disable)
-            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
-        return http.build();
     }
 
     /**

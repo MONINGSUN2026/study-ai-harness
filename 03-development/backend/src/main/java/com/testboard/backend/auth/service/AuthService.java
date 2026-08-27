@@ -5,6 +5,7 @@ import com.testboard.backend.auth.dto.ProfileUpdateRequest;
 import com.testboard.backend.auth.dto.SignupRequest;
 import com.testboard.backend.common.exception.BusinessException;
 import com.testboard.backend.common.exception.ErrorCode;
+import com.testboard.backend.common.security.SecurityRoles;
 import com.testboard.backend.entity.User;
 import com.testboard.backend.mapper.auth.UserMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,7 +26,7 @@ import java.util.Optional;
 public class AuthService {
 
     /** 신규 가입자의 기본 권한. */
-    private static final String DEFAULT_ROLE = "USER";
+    private static final String DEFAULT_ROLE = SecurityRoles.USER;
 
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;

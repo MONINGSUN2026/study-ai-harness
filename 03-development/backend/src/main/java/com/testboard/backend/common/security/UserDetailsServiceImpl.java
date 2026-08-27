@@ -34,8 +34,6 @@ import java.util.List;
 public class UserDetailsServiceImpl implements UserDetailsService {
 
     private static final Logger log = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
-    private static final String ROLE_ADMIN = "ADMIN";
-
     private final UserMapper userMapper;
 
     public UserDetailsServiceImpl(UserMapper userMapper) {
@@ -51,7 +49,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             });
 
         String role = user.getRole();
-        String authority = ROLE_ADMIN.equals(role) ? "ROLE_ADMIN" : "ROLE_USER";
+        String authority = SecurityRoles.ADMIN.equals(role)
+            ? SecurityRoles.ROLE_ADMIN
+            : SecurityRoles.ROLE_USER;
         return new AuthUser(
             user.getUserKey(),
             user.getUsername(),
