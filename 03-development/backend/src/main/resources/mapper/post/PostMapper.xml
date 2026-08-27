@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.testboard.backend.post.mapper.PostMapper">
+
+    <select id="findAll" resultType="com.testboard.backend.post.mapper.result.PostListProjection">
+        SELECT
+            P.POST_KEY,
+            P.TITLE,
+            U.USER_KEY AS AUTHOR_USER_KEY,
+            U.USERNAME AS AUTHOR_USERNAME,
+            U.DISPLAY_NAME AS AUTHOR_DISPLAY_NAME,
+            P.CREATED_AT,
+            P.UPDATED_AT
+        FROM TB_POST P
+        INNER JOIN TB_USER U ON U.USER_KEY = P.USER_KEY
+        ORDER BY P.CREATED_AT DESC, P.POST_KEY DESC
+    </select>
+
+    <select id="findDetailByPostKey" parameterType="long" resultType="com.testboard.backend.post.mapper.result.PostDetailProjection">
+        SELECT
+            P.POST_KEY,
+            P.TITLE,
+            P.CONTENT,
+            U.USER_KEY AS AUTHOR_USER_KEY,
+            U.USERNAME AS AUTHOR_USERNAME,
+            U.DISPLAY_NAME AS AUTHOR_DISPLAY_NAME,
+            P.CREATED_AT,
+            P.UPDATED_AT
+        FROM TB_POST P
+        INNER JOIN TB_USER U ON U.USER_KEY = P.USER_KEY
+        WHERE P.POST_KEY = #{postKey}
+    </select>
+
+    <insert id="insert" parameterType="com.testboard.backend.post.entity.Post" useGeneratedKeys="true" keyProperty="postKey">
+        INSERT INTO TB_POST (TITLE, CONTENT, USER_KEY)
+        VALUES (#{title}, #{content}, #{userKey})
+    </insert>
+
+    <update id="update">
+        UPDATE TB_POST
+        SET
+            TITLE = #{title},
+            CONTENT = #{content},
+            UPDATED_AT = CURRENT_TIMESTAMP
+        WHERE POST_KEY = #{postKey}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM TB_POST
+        WHERE POST_KEY = #{postKey}
+    </delete>
+
+</mapper>
