@@ -82,7 +82,7 @@
 ## 5. 그 외 보충 항목
 
 - **문서 및 프로젝트 파일 인코딩**은 UTF-8을 기본으로 사용합니다.
-- **코드 스타일·언어별 규칙**은 각 단계 폴더의 `README.md`(필요 시 작성)에 둡니다.
+- **CODE CONVENTION**은 `03-development/CODE-CONVENTIONS.md`로 관리합니다.
 - **빈 단계 폴더**는 향후 산출물이 들어갈 자리입니다. 의도된 빈 폴더이므로 함부로 삭제하지 않습니다.
 - 향후 Git 도입 시 빈 폴더 보존을 위해 `.gitkeep` 추가가 필요할 수 있습니다 (현 단계에서는 생성하지 않음).
 
@@ -108,21 +108,28 @@
 
 ## 7. Sub-agent 및 Skill 배치 (하이브리드)
 
-정본은 `00-governance/` 아래, 자동 인식 진입점은 프로젝트 루트 `.claude/` 입니다.
+이 프로젝트는 여러 agent 도구를 함께 사용합니다. Sub-agent와 Skill 정본은 `00-governance/` 아래에 두고, 각 agent 도구의 자동 인식 진입점이 프로젝트 루트에서 정본에 연결됩니다.
 
-| 구분 | 정본 | 진입점 (link) |
-| --- | --- | --- |
-| Sub-agent | `00-governance/agents/` | `.claude/agents/` |
-| Skill | `00-governance/skills/` | `.claude/skills/` |
+| 구분 | 정본 |
+| --- | --- |
+| Sub-agent | `00-governance/agents/` |
+| Skill | `00-governance/skills/` |
 
-- 진입점(`.claude/agents`, `.claude/skills`)은 **Junction** 으로 정본에 연결되어 있습니다 (Windows 일반 사용자 권한으로 생성 가능).
+진입점 (실제 사용 예시):
+
+| agent 도구 | 진입점 (link) |
+| --- | --- |
+| Claude Code | `.claude/agents/`, `.claude/skills/` |
+
+- 진입점은 **Junction** 으로 정본에 연결되어 있습니다 (Windows 일반 사용자 권한으로 생성 가능).
+- 새 agent 도구 도입 시 동일한 방식으로 junction을 추가하고, 위 진입점 테이블에 행을 추가합니다.
 - 모든 작성·수정·버전 관리는 **정본 경로**에서만 수행합니다. 진입점 경로는 절대 직접 수정하지 않습니다.
 
 명명 규칙:
 
 - Sub-agent: `agent-<phase>-<role>-v<major>.<minor>.md`
   - 예: `agent-pln-planner-v1.0.md`, `agent-tst-runner-v1.0.md`
-- Skill: `skill-<phase>-<action>.md`
-  - 예: `skill-pln-write-charter.md`, `skill-dsn-write-adr.md`
+- Skill: `<skill-name>/SKILL.md`
+  - 예: `feature-test/SKILL.md`, `skill-tst-run-integration-test/SKILL.md`
 
 작성된 sub-agent / skill 도 AGENTS.md 의 명명·버전·상태·변경관리 규칙을 그대로 따릅니다.
