@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: test-board-backend
+  jackson:
+    default-property-inclusion: NON_NULL
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+
+# active profile은 환경변수 SPRING_PROFILES_ACTIVE 또는 실행 옵션(--spring.profiles.active=...)으로 주입한다.
+# local dev: IDE run config 또는 `SPRING_PROFILES_ACTIVE=local ./gradlew bootRun`
+# prod: SPRING_PROFILES_ACTIVE=production
+
+server:
+  port: 8011
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  config-location: classpath:mybatis/mybatis-config.xml
+  type-aliases-package: com.testboard.backend..entity

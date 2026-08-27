@@ -1,0 +1,12 @@
+﻿# Private
+.private/
+
+# Claude (Junction mirror for governance skills)
+.claude/**
+# Local environment overrides
+.env.local
+*.env.local
+05-deployment/environments/.env.local
+
+# Spring Boot local profile (per-developer working file, not tracked)
+**/application-local.yml

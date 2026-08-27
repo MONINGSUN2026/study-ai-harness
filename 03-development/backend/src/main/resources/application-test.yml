@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  session:
+    store-type: none
+
+# test profile 에서는 actuator 가 불필요하므로 endpoint 를 비활성화한다.
+# Spring Security 는 SecurityConfig.testSecurityFilterChain(@Profile("test")) 이 처리하므로
+# SecurityAutoConfiguration exclude 는 불필요하다.
+management:
+  endpoints:
+    enabled-by-default: false
+
+logging:
+  level:
+    com.testboard.backend: DEBUG

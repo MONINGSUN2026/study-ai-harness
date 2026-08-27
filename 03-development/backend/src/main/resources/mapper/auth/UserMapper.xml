@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.testboard.backend.mapper.auth.UserMapper">
+
+    <!--
+        mapUnderscoreToCamelCase=true (mybatis-config.xml) 이므로
+        TB_USER 컬럼명(USER_KEY, PASSWORD_HASH, ...) 이 자동으로 camelCase 필드(userKey, passwordHash, ...)에 매핑된다.
+    -->
+
+    <insert id="insert" parameterType="User" useGeneratedKeys="true" keyProperty="userKey">
+        INSERT INTO TB_USER (USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE)
+        VALUES (#{username}, #{passwordHash}, #{displayName}, #{role})
+    </insert>
+
+    <select id="findByUsername" parameterType="string" resultType="User">
+        SELECT USER_KEY, USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE, CREATED_AT, UPDATED_AT
+        FROM TB_USER
+        WHERE USERNAME = #{username}
+    </select>
+
+    <select id="findByUserKey" parameterType="long" resultType="User">
+        SELECT USER_KEY, USERNAME, PASSWORD_HASH, DISPLAY_NAME, ROLE, CREATED_AT, UPDATED_AT
+        FROM TB_USER
+        WHERE USER_KEY = #{userKey}
+    </select>
+
+    <update id="updateProfile">
+        UPDATE TB_USER
+        <set>
+            <if test="displayName != null">
+                DISPLAY_NAME = #{displayName},
+            </if>
+            <if test="passwordHash != null">
+                PASSWORD_HASH = #{passwordHash},
+            </if>
+            UPDATED_AT = CURRENT_TIMESTAMP
+        </set>
+        WHERE USER_KEY = #{userKey}
+    </update>
+
+</mapper>

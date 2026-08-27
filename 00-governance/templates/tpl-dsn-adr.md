@@ -1,9 +1,10 @@
 # ADR-XXXX: 제목
 
 ## 메타
-- **상태**: Proposed / Accepted / Deprecated
+- **상태**: Decided
 - **일자**: YYYY-MM-DD
 - **작성자**:
+- **결정권자**:
 
 ## 맥락
 어떤 문제/요구사항이 있었는지

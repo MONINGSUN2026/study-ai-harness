@@ -1,4 +1,4 @@
-# README.md — PMO 문서관리 상세 참고
+# README.md — 문서관리 상세 참고
 
 이 문서는 `AGENTS.md` 의 핵심 규칙을 보충하는 **상세 참고 문서**입니다.
 규칙 자체(명명·버전·상태·변경관리)는 `AGENTS.md` 를 따르고, 이 문서는 배경/절차/구체적 항목을 설명합니다.
@@ -7,7 +7,7 @@
 
 | 단계 | 경로 | 한 줄 요약 |
 | --- | --- | --- |
-| 거버넌스 | `00-governance/` | 정책, 템플릿, 게이트 리뷰 |
+| 거버넌스 | `00-governance/` | 정책, 템플릿, 결정 기록 |
 | 기획 | `01-planning/` | 헌장, 이해관계자, 요구사항, 일정, 예산, 리스크 |
 | 설계 | `02-design/` | 아키텍처, UI/UX, DB, API, ADR |
 | 개발 | `03-development/` | 백엔드, 프론트엔드, 인프라, 스크립트 |
@@ -20,7 +20,7 @@
 ### 00-governance/
 - `policies/` — PMO 정책, 표준, 규정
 - `templates/` — 문서 템플릿 모음 (사용 시 복제하여 각 단계에 작성)
-- `reviews/` — 단계 간 게이트 리뷰 결과
+- `reviews/` — 과거 게이트 리뷰 기록 및 현행 결정 기록 보관 위치
 
 ### 01-planning/
 - `charter/` — 프로젝트 헌장(정의서)
@@ -68,19 +68,21 @@
    - 운영 중 발견된 결함 보고 → `06-operation/incidents/`
    - 설계 변경 결정 → `02-design/decisions/`
 3. 템플릿은 `00-governance/templates/` 에서 복제하여 사용합니다. 원본은 그대로 둡니다.
-4. 새 단계/하위 폴더가 필요하면 PMO 승인을 받아 추가합니다.
+4. 새 단계/하위 폴더가 필요하면 결정권자가 결정한 뒤 해당 결정 내용을 문서로 남깁니다.
 
-## 4. 단계 간 이동 절차
+## 4. 단계 간 연결 절차
 
 한 단계에서 만든 산출물이 다음 단계의 입력이 될 때, **복사하지 않고 참조**합니다.
 
 - 원본은 작성된 단계에 그대로 둡니다.
 - 후속 단계 문서 상단의 "관련 문서" 섹션에 상대 경로로 링크합니다.
-- 단계 전환 시 `00-governance/reviews/` 에 게이트 리뷰 기록을 남깁니다.
+- 단계 전환을 위한 게이트 리뷰는 작성하지 않습니다.
+- 범위, 일정, 예산, 기술 선택, repository 전략처럼 실제로 결정된 사항만 `GOV-REPORT` 또는 해당 단계 산출물에 기록합니다.
 
 ## 5. 그 외 보충 항목
 
-- **코드 스타일·언어별 규칙**은 각 단계 폴더의 `README.md`(필요 시 작성)에 둡니다.
+- **문서 및 프로젝트 파일 인코딩**은 UTF-8을 기본으로 사용합니다.
+- **CODE CONVENTION**은 `03-development/CODE-CONVENTIONS.md`로 관리합니다.
 - **빈 단계 폴더**는 향후 산출물이 들어갈 자리입니다. 의도된 빈 폴더이므로 함부로 삭제하지 않습니다.
 - 향후 Git 도입 시 빈 폴더 보존을 위해 `.gitkeep` 추가가 필요할 수 있습니다 (현 단계에서는 생성하지 않음).
 
@@ -90,7 +92,7 @@
 
 | 템플릿 | 영역 | 용도 |
 | --- | --- | --- |
-| `tpl-gov-gate-review.md` | 00-governance | 단계 게이트 리뷰 체크리스트 |
+| `tpl-gov-decision-record.md` | 00-governance | 회의 또는 담당자 판단으로 확정된 결정 기록 |
 | `tpl-pln-charter.md` | 01-planning | 프로젝트 헌장 |
 | `tpl-dsn-adr.md` | 02-design | ADR (설계 결정 기록) |
 | `tpl-dev-module-readme.md` | 03-development | 모듈 README |
@@ -102,25 +104,32 @@
 
 1. `00-governance/templates/<템플릿>.md` 를 해당 단계 폴더로 복사합니다.
 2. 파일명을 AGENTS.md 명명 규칙에 맞춰 변경합니다. 예: `PLN-CHARTER-001-v0.1.md`
-3. 메타(상태, 버전, 일자, 작성자)를 채우고 본문을 작성합니다.
+3. 메타(상태, 버전, 일자, 책임자, 결정권자)를 채우고 본문에는 확정된 결정만 작성합니다.
 
 ## 7. Sub-agent 및 Skill 배치 (하이브리드)
 
-정본은 `00-governance/` 아래, 자동 인식 진입점은 프로젝트 루트 `.claude/` 입니다.
+이 프로젝트는 여러 agent 도구를 함께 사용합니다. Sub-agent와 Skill 정본은 `00-governance/` 아래에 두고, 각 agent 도구의 자동 인식 진입점이 프로젝트 루트에서 정본에 연결됩니다.
 
-| 구분 | 정본 | 진입점 (link) |
-| --- | --- | --- |
-| Sub-agent | `00-governance/agents/` | `.claude/agents/` |
-| Skill | `00-governance/skills/` | `.claude/skills/` |
+| 구분 | 정본 |
+| --- | --- |
+| Sub-agent | `00-governance/agents/` |
+| Skill | `00-governance/skills/` |
 
-- 진입점(`.claude/agents`, `.claude/skills`)은 **Junction** 으로 정본에 연결되어 있습니다 (Windows 일반 사용자 권한으로 생성 가능).
+진입점 (실제 사용 예시):
+
+| agent 도구 | 진입점 (link) |
+| --- | --- |
+| Claude Code | `.claude/agents/`, `.claude/skills/` |
+
+- 진입점은 **Junction** 으로 정본에 연결되어 있습니다 (Windows 일반 사용자 권한으로 생성 가능).
+- 새 agent 도구 도입 시 동일한 방식으로 junction을 추가하고, 위 진입점 테이블에 행을 추가합니다.
 - 모든 작성·수정·버전 관리는 **정본 경로**에서만 수행합니다. 진입점 경로는 절대 직접 수정하지 않습니다.
 
 명명 규칙:
 
 - Sub-agent: `agent-<phase>-<role>-v<major>.<minor>.md`
   - 예: `agent-pln-planner-v1.0.md`, `agent-tst-runner-v1.0.md`
-- Skill: `skill-<phase>-<action>.md`
-  - 예: `skill-pln-write-charter.md`, `skill-dsn-write-adr.md`
+- Skill: `<skill-name>/SKILL.md`
+  - 예: `feature-test/SKILL.md`, `skill-tst-run-integration-test/SKILL.md`
 
 작성된 sub-agent / skill 도 AGENTS.md 의 명명·버전·상태·변경관리 규칙을 그대로 따릅니다.
