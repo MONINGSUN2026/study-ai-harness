@@ -3,7 +3,10 @@ package com.testboard.backend.post.service;
 import com.testboard.backend.common.exception.BusinessException;
 import com.testboard.backend.common.exception.ErrorCode;
 import com.testboard.backend.common.security.AuthUser;
+import com.testboard.backend.post.dto.PostListPage;
+import com.testboard.backend.post.dto.PostSearchRequest;
 import com.testboard.backend.post.mapper.PostMapper;
+import com.testboard.backend.post.mapper.result.PostListProjection;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,8 +15,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.authority.AuthorityUtils;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -74,6 +80,53 @@ class PostServiceTest {
                 .isEqualTo(ErrorCode.NOT_FOUND));
 
         verify(postMapper).delete(1L);
+    }
+
+    @Test
+    @DisplayName("search는 검색 조건과 페이지네이션 메타를 포함한 목록 페이지를 반환한다")
+    void search_returnsPageWithItemsAndPaginationMeta() {
+        PostSearchRequest request = new PostSearchRequest("스프링", "alice", 2, 5);
+        PostListProjection projection = mock(PostListProjection.class);
+        when(postMapper.findAll("스프링", "alice", 5, 5)).thenReturn(List.of(projection));
+        when(postMapper.countAll("스프링", "alice")).thenReturn(6L);
+
+        PostListPage page = postService.search(request);
+
+        assertThat(page.items()).hasSize(1);
+        assertThat(page.totalCount()).isEqualTo(6);
+        assertThat(page.page()).isEqualTo(2);
+        assertThat(page.size()).isEqualTo(5);
+        assertThat(page.totalPages()).isEqualTo(2);
+        verify(postMapper).findAll("스프링", "alice", 5, 5);
+        verify(postMapper).countAll("스프링", "alice");
+    }
+
+    @Test
+    @DisplayName("search는 null page/size를 기본값 1/10으로 정규화한다")
+    void search_nullPageAndSize_defaultsTo1And10() {
+        PostSearchRequest request = new PostSearchRequest(null, null, null, null);
+        when(postMapper.findAll(null, null, 0, 10)).thenReturn(List.of());
+        when(postMapper.countAll(null, null)).thenReturn(0L);
+
+        PostListPage page = postService.search(request);
+
+        assertThat(page.page()).isEqualTo(1);
+        assertThat(page.size()).isEqualTo(10);
+        assertThat(page.totalPages()).isEqualTo(0);
+        verify(postMapper).findAll(null, null, 0, 10);
+    }
+
+    @Test
+    @DisplayName("search는 size가 100을 초과하면 100으로 제한한다")
+    void search_sizeOver100_clampedTo100() {
+        PostSearchRequest request = new PostSearchRequest(null, null, 1, 200);
+        when(postMapper.findAll(null, null, 0, 100)).thenReturn(List.of());
+        when(postMapper.countAll(null, null)).thenReturn(0L);
+
+        PostListPage page = postService.search(request);
+
+        assertThat(page.size()).isEqualTo(100);
+        verify(postMapper).findAll(null, null, 0, 100);
     }
 
     private AuthUser authUser(String authority) {

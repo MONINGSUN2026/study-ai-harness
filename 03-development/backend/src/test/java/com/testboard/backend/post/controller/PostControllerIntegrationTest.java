@@ -68,17 +68,21 @@ class PostControllerIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.code").value("OK"))
             .andExpect(jsonPath("$.message").value("success"))
-            .andExpect(jsonPath("$.data.length()").value(2))
-            .andExpect(jsonPath("$.data[0].title").value("두 번째 게시글"))
-            .andExpect(jsonPath("$.data[0].authorUserKey").value(bobUserKey))
-            .andExpect(jsonPath("$.data[0].authorUsername").value("bob_02"))
-            .andExpect(jsonPath("$.data[0].authorDisplayName").value("Bob"))
-            .andExpect(jsonPath("$.data[0].postKey").isNumber())
-            .andExpect(jsonPath("$.data[0].createdAt").exists())
-            .andExpect(jsonPath("$.data[0].updatedAt").exists())
-            .andExpect(jsonPath("$.data[0].content").doesNotExist())
-            .andExpect(jsonPath("$.data[0].passwordHash").doesNotExist())
-            .andExpect(jsonPath("$.data[1].title").value("첫 번째 게시글"));
+            .andExpect(jsonPath("$.data.items.length()").value(2))
+            .andExpect(jsonPath("$.data.totalCount").value(2))
+            .andExpect(jsonPath("$.data.page").value(1))
+            .andExpect(jsonPath("$.data.size").value(10))
+            .andExpect(jsonPath("$.data.totalPages").value(1))
+            .andExpect(jsonPath("$.data.items[0].title").value("두 번째 게시글"))
+            .andExpect(jsonPath("$.data.items[0].authorUserKey").value(bobUserKey))
+            .andExpect(jsonPath("$.data.items[0].authorUsername").value("bob_02"))
+            .andExpect(jsonPath("$.data.items[0].authorDisplayName").value("Bob"))
+            .andExpect(jsonPath("$.data.items[0].postKey").isNumber())
+            .andExpect(jsonPath("$.data.items[0].createdAt").exists())
+            .andExpect(jsonPath("$.data.items[0].updatedAt").exists())
+            .andExpect(jsonPath("$.data.items[0].content").doesNotExist())
+            .andExpect(jsonPath("$.data.items[0].passwordHash").doesNotExist())
+            .andExpect(jsonPath("$.data.items[1].title").value("첫 번째 게시글"));
     }
 
     @Test
@@ -87,8 +91,127 @@ class PostControllerIntegrationTest {
         mockMvc.perform(get("/api/posts"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.code").value("OK"))
-            .andExpect(jsonPath("$.data").isArray())
-            .andExpect(jsonPath("$.data").isEmpty());
+            .andExpect(jsonPath("$.data.items").isArray())
+            .andExpect(jsonPath("$.data.items").isEmpty())
+            .andExpect(jsonPath("$.data.totalCount").value(0));
+    }
+
+    @Test
+    @DisplayName("API-1 q 키워드는 제목·본문에 매칭되는 게시글만 반환한다")
+    void findAll_searchByQ_returnsOnlyMatchingPosts() throws Exception {
+        Long aliceUserKey = insertUser("alice_01", "Alice");
+        insertPost("스프링 입문", "스프링 기초 내용", aliceUserKey);
+        insertPost("JPA 정리", "스프링 데이터 JPA 활용", aliceUserKey);
+        insertPost("일기", "오늘 날씨 맑음", aliceUserKey);
+
+        mockMvc.perform(get("/api/posts").param("q", "스프링"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items.length()").value(2))
+            .andExpect(jsonPath("$.data.totalCount").value(2))
+            .andExpect(jsonPath("$.data.items[?(@.title == '스프링 입문')]").exists())
+            .andExpect(jsonPath("$.data.items[?(@.title == 'JPA 정리')]").exists())
+            .andExpect(jsonPath("$.data.items[?(@.title == '일기')]").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("API-1 author 키워드는 작성자 username·displayName에 매칭되는 게시글만 반환한다")
+    void findAll_searchByAuthor_returnsOnlyMatchingPosts() throws Exception {
+        Long aliceUserKey = insertUser("alice_01", "Alice");
+        Long bobUserKey = insertUser("bob_02", "Bob");
+        insertPost("앨리스 글", "앨리스 본문", aliceUserKey);
+        insertPost("밥 글", "밥 본문", bobUserKey);
+
+        mockMvc.perform(get("/api/posts").param("author", "alice"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.totalCount").value(1))
+            .andExpect(jsonPath("$.data.items[0].title").value("앨리스 글"))
+            .andExpect(jsonPath("$.data.items[0].authorUsername").value("alice_01"));
+    }
+
+    @Test
+    @DisplayName("API-1 q와 author를 동시에 주면 두 조건을 모두 만족하는 게시글만 반환한다")
+    void findAll_searchByQAndAuthor_returnsOnlyPostsMatchingBoth() throws Exception {
+        Long aliceUserKey = insertUser("alice_01", "Alice");
+        Long bobUserKey = insertUser("bob_02", "Bob");
+        insertPost("스프링 정리", "스프링 본문", aliceUserKey);
+        insertPost("스프링 메모", "스프링 메모 본문", bobUserKey);
+        insertPost("일기", "오늘 날씨 맑음", aliceUserKey);
+
+        mockMvc.perform(get("/api/posts").param("q", "스프링").param("author", "alice"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.totalCount").value(1))
+            .andExpect(jsonPath("$.data.items[0].title").value("스프링 정리"))
+            .andExpect(jsonPath("$.data.items[0].authorUsername").value("alice_01"));
+    }
+
+    @Test
+    @DisplayName("API-1 조건에 매칭되는 게시글이 없으면 빈 items와 totalCount 0을 반환한다")
+    void findAll_noMatch_returnsEmptyItems() throws Exception {
+        Long aliceUserKey = insertUser("alice_01", "Alice");
+        insertPost("스프링 입문", "스프링 기초", aliceUserKey);
+
+        mockMvc.perform(get("/api/posts").param("q", "존재하지않는키워드"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items").isEmpty())
+            .andExpect(jsonPath("$.data.totalCount").value(0))
+            .andExpect(jsonPath("$.data.totalPages").value(0));
+    }
+
+    @Test
+    @DisplayName("API-1 size로 페이지를 나누어 반환하고 totalCount·totalPages를 계산한다")
+    void findAll_pagination_returnsCorrectPageAndTotalPages() throws Exception {
+        Long aliceUserKey = insertUser("alice_01", "Alice");
+        insertPost("첫 번째", "본문1", aliceUserKey);
+        insertPost("두 번째", "본문2", aliceUserKey);
+        insertPost("세 번째", "본문3", aliceUserKey);
+
+        mockMvc.perform(get("/api/posts").param("size", "2").param("page", "1"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items.length()").value(2))
+            .andExpect(jsonPath("$.data.totalCount").value(3))
+            .andExpect(jsonPath("$.data.page").value(1))
+            .andExpect(jsonPath("$.data.size").value(2))
+            .andExpect(jsonPath("$.data.totalPages").value(2));
+
+        mockMvc.perform(get("/api/posts").param("size", "2").param("page", "2"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.totalCount").value(3))
+            .andExpect(jsonPath("$.data.page").value(2))
+            .andExpect(jsonPath("$.data.size").value(2))
+            .andExpect(jsonPath("$.data.totalPages").value(2));
+    }
+
+    @Test
+    @DisplayName("API-1 파라미터가 없으면 page=1 size=10 기본값을 적용한다")
+    void findAll_defaultValues_page1Size10() throws Exception {
+        Long aliceUserKey = insertUser("alice_01", "Alice");
+        insertPost("첫 번째", "본문1", aliceUserKey);
+
+        mockMvc.perform(get("/api/posts"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.page").value(1))
+            .andExpect(jsonPath("$.data.size").value(10));
+    }
+
+    @Test
+    @DisplayName("API-1 page=0은 422 VALIDATION_FAILED를 반환한다")
+    void findAll_invalidPage_returns422() throws Exception {
+        mockMvc.perform(get("/api/posts").param("page", "0"))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.code").value("REQ-4220"))
+            .andExpect(jsonPath("$.details.page").exists());
+    }
+
+    @Test
+    @DisplayName("API-1 size=200은 422 VALIDATION_FAILED를 반환한다")
+    void findAll_invalidSize_returns422() throws Exception {
+        mockMvc.perform(get("/api/posts").param("size", "200"))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.code").value("REQ-4220"))
+            .andExpect(jsonPath("$.details.size").exists());
     }
 
     @Test

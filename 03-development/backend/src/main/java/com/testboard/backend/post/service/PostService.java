@@ -7,7 +7,9 @@ import com.testboard.backend.common.security.AdminOnly;
 import com.testboard.backend.common.security.SecurityRoles;
 import com.testboard.backend.post.dto.PostCreateRequest;
 import com.testboard.backend.post.dto.PostDetailResponse;
+import com.testboard.backend.post.dto.PostListPage;
 import com.testboard.backend.post.dto.PostListResponse;
+import com.testboard.backend.post.dto.PostSearchRequest;
 import com.testboard.backend.post.dto.PostUpdateRequest;
 import com.testboard.backend.post.entity.Post;
 import com.testboard.backend.post.mapper.PostMapper;
@@ -23,6 +25,9 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class PostService {
 
+    private static final int DEFAULT_PAGE_SIZE = 10;
+    private static final int MAX_PAGE_SIZE = 100;
+
     private final PostMapper postMapper;
 
     public PostService(PostMapper postMapper) {
@@ -30,12 +35,22 @@ public class PostService {
     }
 
     /**
-     * 전체 게시글을 최신 생성 순으로 조회한다.
+     * 검색 조건과 페이지네이션 메타 정보를 포함한 게시글 목록 페이지를 반환한다.
+     *
+     * <p>page/size가 null이거나 범위를 벗어나면 기본값으로 정규화한다.
+     * 페이지는 1부터 시작하며 size는 1~100 사이로 제한한다.
      */
-    public List<PostListResponse> findAll() {
-        return postMapper.findAll().stream()
+    public PostListPage search(PostSearchRequest request) {
+        int page = request.page() == null || request.page() < 1 ? 1 : request.page();
+        int size = request.size() == null || request.size() < 1 ? DEFAULT_PAGE_SIZE : Math.min(request.size(), MAX_PAGE_SIZE);
+        int offset = (page - 1) * size;
+        List<PostListResponse> items = postMapper.findAll(request.q(), request.author(), offset, size)
+            .stream()
             .map(PostListResponse::from)
             .toList();
+        long totalCount = postMapper.countAll(request.q(), request.author());
+        int totalPages = size == 0 ? 0 : (int) Math.ceil((double) totalCount / size);
+        return new PostListPage(items, totalCount, page, size, totalPages);
     }
 
     /**
