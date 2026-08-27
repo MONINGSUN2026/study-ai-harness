@@ -3,6 +3,10 @@ import type {
     AuthUserResponse,
     ErrorResponse,
     LoginRequest,
+    PostCreateRequest,
+    PostDetailResponse,
+    PostListResponse,
+    PostUpdateRequest,
     ProfileUpdateRequest,
     SignupRequest,
 } from "@/types";
@@ -138,6 +142,30 @@ async function request<T>(
  * 프론트엔드에서는 상대경로 /api/... 만 사용하며, rewrites 프록시로 백엔드로 전달된다.
  */
 export const api = {
+    // --- 게시글 ---
+    /** API-1 게시글 목록 조회. */
+    listPosts: (): Promise<PostListResponse[]> =>
+        request<PostListResponse[]>("GET", "/api/posts"),
+
+    /** API-2 게시글 상세 조회 */
+    getPost: (postKey: number): Promise<PostDetailResponse> =>
+        request<PostDetailResponse>("GET", `/api/posts/${postKey}`),
+
+    /** API-3 게시글 작성. PostCreateRequest는 정확히 { title, content } 만 보낸다. */
+    createPost: (body: PostCreateRequest): Promise<PostDetailResponse> =>
+        request<PostDetailResponse>("POST", "/api/posts", body),
+
+    /** API-4 게시글 수정. PostUpdateRequest는 정확히 { title, content } 만 보낸다. */
+    updatePost: (
+        postKey: number,
+        body: PostUpdateRequest,
+    ): Promise<PostDetailResponse> =>
+        request<PostDetailResponse>("PUT", `/api/posts/${postKey}`, body),
+
+    /** API-5 게시글 삭제 */
+    deletePost: (postKey: number): Promise<void> =>
+        request<void>("DELETE", `/api/posts/${postKey}`),
+
     // --- 인증 ---
     /** API-6 회원가입 (201) */
     signup: (body: SignupRequest): Promise<AuthUserResponse> =>
